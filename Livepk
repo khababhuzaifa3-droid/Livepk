@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVE PK — Coming Soon</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #111111;
+      --muted: #666666;
+      --line: #e6e6e6;
+      --ribbon: #1d1d1f;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      font-size: 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: 1px solid var(--fg);
+      background: var(--fg);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn.ghost {
+      background: #fff;
+      color: var(--fg);
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+    .ribbon-box {
+      position: relative;
+      border: 1px solid var(--line);
+      padding: 56px 24px;
+      text-align: center;
+      overflow: hidden;
+      margin-bottom: 32px;
+      background: #fafafa;
+      z-index: 1;
+    }
+    .ribbon-stage {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .ribbon {
+      display: inline-block;
+      background: var(--ribbon);
+      color: #fff;
+      padding: 12px 30px;
+      letter-spacing: 0.16em;
+      font-size: 12px;
+      text-transform: uppercase;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.55s ease, opacity 0.55s ease;
+    }
+    .ribbon.cut {
+      transform: scale(1.22);
+      opacity: 0;
+      pointer-events: none;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 46px);
+      letter-spacing: 0.12em;
+      font-weight: 600;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 10px auto 0;
+      max-width: 540px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (min-width: 760px) {
+      .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .card {
+      border: 1px solid var(--line);
+      padding: 12px;
+      background: #fff;
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      object-fit: cover;
+      background: #f4f4f4;
+      display: block;
+    }
+    .card-title { margin-top: 10px; font-weight: 600; font-size: 14px; }
+    .card-price { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .card-actions .btn { flex: 1; text-align: center; padding: 8px 10px; }
+    .hidden { display: none !important; }
+
+    /* Admin Drawer / Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #fff;
+      border: 1px solid var(--fg);
+      padding: 22px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 4px;
+    }
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cfcfcf;
+      font-size: 14px;
+    }
+    .err { color: #b00020; font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div id="brandLogo" class="logo" title="Tap 5 times for admin">LIVE PK</div>
+    <div class="nav-actions">
+      <a class="btn ghost" href="./products.html">Products Page</a>
+      <button id="replayBtn" class="btn ghost" type="button">Replay Ribbon</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="ribbon-box">
+      <div class="ribbon-stage">
+        <button id="ribbonBtn" class="ribbon" type="button">Tap to Cut Opening Ribbon</button>
+      </div>
+      <h1 id="heroTitle">COMING SOON</h1>
+      <p id="announcement" class="muted">Quiet-luxury essentials arriving soon in Lahore.</p>
+    </section>
+
+    <section id="catalogSection" class="hidden">
+      <div id="productGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- Admin Modal -->
+  <div id="adminModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>LIVE PK Admin</strong>
+        <button id="closeModalBtn" class="btn ghost" type="button">Close</button>
+      </div>
+
+      <div id="authBox">
+        <label for="adminEmail">Email</label>
+        <input id="adminEmail" type="email" value="khababhuzaifa3@gmail.com" />
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" placeholder="Firebase password" />
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <button id="emailSignInBtn" class="btn" type="button">Sign In</button>
+          <button id="googleSignInBtn" class="btn ghost" type="button">Google Sign-In</button>
+        </div>
+        <div id="authError" class="err"></div>
+      </div>
+
+      <div id="controlsBox" class="hidden">
+        <p class="muted" style="margin:12px 0;">Signed in as <span id="signedInEmail"></span></p>
+        <label for="heroInput">Hero Title</label>
+        <input id="heroInput" type="text" />
+        <label for="announcementInput">Announcement</label>
+        <input id="announcementInput" type="text" />
+        <label style="display:flex;align-items:center;gap:8px;margin-top:14px;">
+          <input id="comingSoonToggle" type="checkbox" checked />
+          <span>Keep Coming Soon mode (hide product grid)</span>
+        </label>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button id="saveConfigBtn" class="btn" type="button">Save Changes</button>
+          <a class="btn ghost" href="./products.html">Manage Products</a>
+          <button id="signOutBtn" class="btn ghost" type="button">Sign Out</button>
+        </div>
+        <div id="saveStatus" class="muted" style="margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth, onAuthStateChanged, signInWithEmailAndPassword,
+      GoogleAuthProvider, signInWithPopup, signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, doc, onSnapshot, setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbliC1IaWyRLamE3qEnf7pcXPmgEvr8SM",
+      authDomain: "livepkin.firebaseapp.com",
+      projectId: "livepkin",
+      storageBucket: "livepkin.firebasestorage.app",
+      messagingSenderId: "621013255474",
+      appId: "1:621013255474:web:073564d02734f4ed28432b",
+      measurementId: "G-2ZKS63RM6X"
+    };
+
+    const ADMIN_EMAILS = ["khababhuzaifa3@gmail.com"];
+    const PHONE_RAW = "03346034606";
+    const WHATSAPP_NUM = "923346034606";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const configRef = doc(db, "site", "livePkConfig");
+
+    // Ribbon controls
+    const ribbonBtn = document.getElementById("ribbonBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    ribbonBtn.addEventListener("click", () => ribbonBtn.classList.add("cut"));
+    replayBtn.addEventListener("click", () => ribbonBtn.classList.remove("cut"));
+
+    // Admin modal trigger (5 taps on logo or ?admin=1)
+    const adminModal = document.getElementById("adminModal");
+    const brandLogo = document.getElementById("brandLogo");
+    let tapCount = 0;
+    let tapTimer = null;
+
+    function openAdminModal() {
+      adminModal.classList.remove("hidden");
+    }
+    function closeAdminModal() {
+      adminModal.classList.add("hidden");
+    }
+
+    brandLogo.addEventListener("click", () => {
+      tapCount += 1;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        openAdminModal();
+      } else {
+        tapTimer = setTimeout(() => { tapCount = 0; }, 1200);
+      }
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeAdminModal);
+    if (new URLSearchParams(location.search).get("admin") === "1") {
+      openAdminModal();
+    }
+
+    // Render live site state
+    let latestConfig = {
+      heroTitle: "COMING SOON",
+      announcement: "Quiet-luxury essentials arriving soon in Lahore.",
+      comingSoon: true,
+      products: []
+    };
+
+    function renderSite(cfg) {
+      latestConfig = { ...latestConfig, ...cfg };
+      document.getElementById("heroTitle").textContent = latestConfig.heroTitle || "COMING SOON";
+      document.getElementById("announcement").textContent = latestConfig.announcement || "";
+      document.getElementById("heroInput").value = latestConfig.heroTitle || "";
+      document.getElementById("announcementInput").value = latestConfig.announcement || "";
+      document.getElementById("comingSoonToggle").checked = latestConfig.comingSoon !== false;
+
+      const catalogSection = document.getElementById("catalogSection");
+      const productGrid = document.getElementById("productGrid");
+      const products = Array.isArray(latestConfig.products) ? latestConfig.products : [];
+
+      if (latestConfig.comingSoon !== false || products.length === 0) {
+        catalogSection.classList.add("hidden");
+        return;
+      }
+
+      catalogSection.classList.remove("hidden");
+      productGrid.innerHTML = products.map(p => {
+        const msg = encodeURIComponent(`Hi LIVE PK, I want to order: ${p.name} (PKR ${p.price})`);
+        return `
+          <article class="card">
+            ${p.img ? `<img src="${p.img}" alt="${p.name}" />` : ""}
+            <div class="card-title">${p.name}</div>
+            <div class="card-price">PKR ${p.price}</div>
+            <div class="card-actions">
+              <a class="btn" href="https://wa.me/${WHATSAPP_NUM}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="btn ghost" href="tel:${PHONE_RAW}">Call</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    onSnapshot(configRef, snap => {
+      if (snap.exists()) renderSite(snap.data());
+    }, () => {
+      renderSite(latestConfig);
+    });
+
+    // Auth & Admin save
+    const authBox = document.getElementById("authBox");
+    const controlsBox = document.getElementById("controlsBox");
+    const authError = document.getElementById("authError");
+
+    onAuthStateChanged(auth, async user => {
+      authError.textContent = "";
+      if (!user) {
+        authBox.classList.remove("hidden");
+        controlsBox.classList.add("hidden");
+        return;
+      }
+      if (!ADMIN_EMAILS.includes((user.email || "").toLowerCase())) {
+        await signOut(auth);
+        authError.textContent = "Access Denied — Unauthorized account";
+        return;
+      }
+      document.getElementById("signedInEmail").textContent = user.email;
+      authBox.classList.add("hidden");
+      controlsBox.classList.remove("hidden");
+    });
+
+    document.getElementById("emailSignInBtn").addEventListener("click", async () => {
+      authError.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmail").value.trim().toLowerCase(),
+          document.getElementById("adminPassword").value
+        );
+      } catch (e) {
+        authError.textContent = e.code || e.message;
+      }
+    });
+
+    document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+      authError.textContent = "";
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (e) {
+        authError.textContent = e.code || e.message;
+      }
+    });
+
+    document.getElementById("saveConfigBtn").addEventListener("click", async () => {
+      const saveStatus = document.getElementById("saveStatus");
+      try {
+        await setDoc(configRef, {
+          heroTitle: document.getElementById("heroInput").value.trim() || "COMING SOON",
+          announcement: document.getElementById("announcementInput").value.trim(),
+          comingSoon: document.getElementById("comingSoonToggle").checked
+        }, { merge: true });
+        saveStatus.textContent = "Saved to Firestore.";
+      } catch (e) {
+        saveStatus.textContent = e.code || e.message;
+      }
+    });
+
+    document.getElementById("signOutBtn").addEventListener("click", () => signOut(auth));
+  </script>
+</body>
+</html>
